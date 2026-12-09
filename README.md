@@ -48,8 +48,8 @@ and charts.
 
 | Tab | What it does |
 |---|---|
-| **At home** | Everything you own, grouped by category. Tap **+ / −** as you use things up. Tap an item to edit it, set its price, or add a photo. |
-| **Shopping** | Anything at or below its **Restock at** number shows up here by itself. You can add one-off things at the top. Tap ✓ when you buy something, enter the price, and it's added to your stock and logged as spending. **Share list** sends the list by text or to your notes. |
+| **At home** | Everything you own, grouped by category. Most things are just **Have / Low / Out**: tap **Low** or **Out** when something runs down. For things you'd rather count (toilet paper, eggs), switch the item to **Count them** and use **+ / −**. Tap an item to edit it, set its price, or add a photo. Starting out? **📋 Quick start** lets you tick everyday items from a ready-made list instead of typing them. |
+| **Shopping** | Anything Low, Out, or at its **Restock at** number shows up here by itself. You can add one-off things at the top. Back from the shop? **🧾 Snap your receipt**: Google reads the photo, you check the lines (fix a name, untick what you don't want, 🏠 = keep at home), and one tap restocks everything, takes it off the list and logs the spending, tax included. It remembers receipt names like "TOM KETCHUP 680G", so it gets better each time. You can still tap ✓ to log one thing at a time. **Share list** sends the list by text or to your notes. |
 | **Bills** | Light, water, phone, rent, car gas, insurance, and anything else you pay regularly. Each bill shows when it's due, turns red when it's overdue, and has a **Pay** button. Things you pay a little at a time, like car gas, go under **Pay as you go**. Bills that come every few months or once a year only show in the months they're due. |
 | **Spending** | Everything you spent this month, with bills and shopping shown separately, broken down by category and compared with past months. Set a monthly budget and the currency (J$ by default) with the ⚙️ button. |
 
@@ -64,7 +64,13 @@ Drive folder called *Home Inventory Photos*, and also shown in the Sheet's **Pho
   wrong, use **🏠 Inventory → Rebuild dashboard & colors**.
 - **Inventory, Shopping List, Bills, Purchases, Settings**: color-coded tabs you can also edit by hand.
   Rows that need restocking turn red; bill payments in Purchases are shaded purple. Don't rename the
-  column headers, because the app finds columns by name.
+  column headers, because the app finds columns by name. In **Inventory**, the **Status** column is
+  Have / Low / Out; leave it empty for items you count with **Quantity**.
+- **Receipt Names**: what each receipt line means, learned when you save receipts. Delete a row if a
+  receipt line ever gets matched to the wrong item.
+
+**Receipt photos** are read by Google Drive's text recognition on your own account: the photo becomes a
+temporary Google Doc for a few seconds and is then deleted. Nothing else keeps it.
 
 ## Questions
 
