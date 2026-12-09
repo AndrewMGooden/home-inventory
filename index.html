@@ -73,6 +73,56 @@ header.top h1 { font-size: 19px; margin: 0; flex: 1; font-weight: 700; letter-sp
 .stepper button:active { background: var(--accent-soft); }
 .stepper .q { min-width: 40px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .stepper .q small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Have / Low / Out switch on each item */
+.lvl { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--surface-2); flex: none; }
+.lvl button { height: 32px; padding: 0 9px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 600; color: var(--muted); }
+.lvl button.on.Have { background: var(--accent); color: var(--on-accent); }
+.lvl button.on.Low { background: var(--warn); color: #fff; }
+.lvl button.on.Out { background: var(--danger); color: #fff; }
+/* Segmented choices inside dialogs (radio buttons) */
+.seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--surface-2); }
+.seg label { display: block; flex: 1; position: relative; font-size: 14px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; text-align: center; padding: 9px 6px; border-radius: 9px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.seg input:checked + span { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.seg input[value=Have]:checked + span { background: var(--accent); color: var(--on-accent); }
+.seg input[value=Low]:checked + span { background: var(--warn); color: #fff; }
+.seg input[value=Out]:checked + span { background: var(--danger); color: #fff; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 4px; }
+.scan-cta { width: 100%; margin: 10px 0 2px; background: var(--accent-soft); border-color: transparent; color: var(--text); }
+/* Quick start */
+.chip.pick.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.chip.pick:disabled { opacity: .55; }
+.qs-h { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 2px 8px; font-weight: 650; }
+.sticky-actions { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); background: var(--surface); margin: 0 -16px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; z-index: 2; }
+.sticky-actions .sp { flex: 1; }
+/* Receipt check */
+/* Each line: [✓] name .......... [🏠]
+               [ ] receipt text   [qty] [total]   */
+.rc-line, .rc-heads { display: grid; grid-template-columns: 22px minmax(0, 1fr) 54px 96px 38px; gap: 6px 6px; align-items: center; }
+.rc-line { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.rc-line.off { opacity: .45; }
+.rc-line input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); grid-row: 1 / 3; }
+.rc-line [data-f=name] { grid-column: 2 / 5; }
+.rc-line .rc-home { grid-column: 5; grid-row: 1; }
+.rc-line .rc-raw { grid-column: 2; grid-row: 2; }
+.rc-line input:not([type=checkbox]) { height: 38px; padding: 0 8px; font-size: 15px; }
+.rc-qty { text-align: center; }
+.rc-total { text-align: right; }
+.rc-raw { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-raw b { font-weight: 600; }
+.rc-raw .matched { color: var(--accent); }
+.rc-raw .new { color: var(--warn); }
+.rc-home { width: 36px; height: 36px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: none; font-size: 17px; filter: grayscale(1); opacity: .5; }
+.rc-home.on { filter: none; opacity: 1; background: var(--accent-soft); border-color: transparent; }
+.rc-heads { font-size: 12px; color: var(--muted); padding-bottom: 2px; }
+#stock-list { padding-bottom: 70px; } /* room so the + button never hides the last row */
+.rc-sum { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.rc-sum b { color: var(--text); }
+.reading { text-align: center; color: var(--muted); padding: 40px 10px 50px; }
+.reading .ring { width: 36px; height: 36px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; margin: 0 auto 14px; animation: spin .8s linear infinite; }
+details.rc-photo summary { font-size: 14px; color: var(--accent); font-weight: 600; cursor: pointer; }
+details.rc-photo img { width: 100%; border-radius: 12px; margin-top: 8px; }
 .check { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--accent); background: none; color: var(--accent); display: grid; place-items: center; flex: none; }
 .check:active { background: var(--accent); color: var(--on-accent); }
 .price { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -102,7 +152,7 @@ nav.tabs svg { width: 24px; height: 24px; }
 input:not([type=checkbox]), textarea, select { width: 100%; min-width: 0; height: 44px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg); padding: 0 12px; font-size: 16px; outline: none; }
 textarea { height: auto; padding: 10px 12px; resize: vertical; }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 500; min-width: 0; }
+label, .field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 500; min-width: 0; }
 label.inline { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--text); }
 label.inline input { width: 20px; height: 20px; accent-color: var(--accent); }
 output { height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -207,6 +257,7 @@ dialog form { padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); displa
       <input id="add-name" list="dl-items" placeholder="Add something to buy…" enterkeyhint="done">
       <button class="btn primary" type="submit">Add</button>
     </form>
+    <button class="btn scan-cta" type="button" data-act="receipt">🧾 Back from the shop? Snap your receipt</button>
     <div id="shop-list"></div>
     <div class="actions" style="margin-top:16px">
       <button class="btn sm" id="btn-share" type="button"><svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Share list</button>
@@ -245,18 +296,68 @@ dialog form { padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); displa
       <label>Category<input name="category" list="dl-cat" placeholder="Food"></label>
       <label>Where it lives<input name="location" list="dl-loc" placeholder="Pantry"></label>
     </div>
-    <div class="cols-3">
-      <label>How many<input name="qty" type="number" min="0" step="any" inputmode="decimal"></label>
-      <label>Restock at<input name="min" type="number" min="0" step="any" inputmode="decimal" placeholder="never"></label>
-      <label>Unit<input name="unit" placeholder="bottles"></label>
+    <div class="field">How do you keep track of it?
+      <div class="seg">
+        <label><input type="radio" name="track" value="status"><span>Have / Low / Out</span></label>
+        <label><input type="radio" name="track" value="count"><span>Count them</span></label>
+      </div>
     </div>
-    <p class="hint">It goes on your shopping list when you have this many or fewer.</p>
+    <div id="track-status">
+      <div class="seg">
+        <label><input type="radio" name="status" value="Have"><span>Have it</span></label>
+        <label><input type="radio" name="status" value="Low"><span>Low</span></label>
+        <label><input type="radio" name="status" value="Out"><span>Out</span></label>
+      </div>
+      <p class="hint" style="margin-top:8px">Low or Out puts it on your shopping list. Buying it sets it back to Have it.</p>
+    </div>
+    <div id="track-count">
+      <div class="cols-3">
+        <label>How many<input name="qty" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Restock at<input name="min" type="number" min="0" step="any" inputmode="decimal" placeholder="never"></label>
+        <label>Unit<input name="unit" placeholder="bottles"></label>
+      </div>
+      <p class="hint" style="margin-top:8px">It goes on your shopping list when you have this many or fewer.</p>
+    </div>
     <label>Notes<textarea name="notes" rows="2" placeholder="Brand, size, anything"></textarea></label>
     <div class="actions">
       <button type="button" class="btn danger sm" id="item-del">Delete</button>
       <button type="button" class="btn sm" id="item-tolist">Add to list</button>
       <span class="sp"></span>
       <button type="submit" class="btn primary" id="item-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Quick start: tick what you keep at home -->
+<dialog id="dlg-quick" data-sticky>
+  <form id="f-quick">
+    <div class="dlg-h"><h2>Quick start</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <p class="hint" style="margin:0">Tap everything you keep at home. They're all added as <b>Have it</b>; you can change anything later.</p>
+    <div id="quick-list"></div>
+    <div class="sticky-actions"><span class="muted" id="quick-n"></span><span class="sp"></span><button type="submit" class="btn primary" id="quick-save">Add items</button></div>
+  </form>
+</dialog>
+
+<!-- Check a receipt before saving it -->
+<input type="file" id="rc-file" accept="image/*" hidden>
+<dialog id="dlg-receipt" data-sticky>
+  <form id="f-receipt" autocomplete="off">
+    <div class="dlg-h"><h2>Check your receipt</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="reading" id="rc-reading"><div class="ring"></div><b>Reading your receipt…</b><br>This takes about 10 seconds.</div>
+    <div id="rc-body" hidden style="display:grid;gap:12px">
+      <div class="cols-2">
+        <label>Store<input name="store" list="dl-store"></label>
+        <label>Date<input name="date" type="date"></label>
+      </div>
+      <details class="rc-photo" id="rc-photo"><summary>Show the photo</summary><img alt="Your receipt"></details>
+      <p class="hint" style="margin:0">Fix anything that's off and untick lines you don't want. 🏠 means you keep it at home, so it's restocked.</p>
+      <div>
+        <div class="rc-heads"><span></span><span>Item · as printed on the receipt</span><span style="text-align:center">Qty</span><span style="text-align:right">Total</span><span></span></div>
+        <div id="rc-lines"></div>
+        <button type="button" class="linkish" id="rc-add" style="margin-top:8px">+ Add a line</button>
+      </div>
+      <div class="rc-sum" id="rc-sum"></div>
+      <div class="sticky-actions"><span class="sp"></span><button type="submit" class="btn primary" id="rc-save">Save</button></div>
     </div>
   </form>
 </dialog>
@@ -363,6 +464,38 @@ const COMMON_BILLS = [
   ['Lunch money', 'Eating out', 'As needed'], ['Streaming', 'Subscriptions', 'Monthly'], ['School fees', 'School', 'Every 4 months'],
   ['Health insurance', 'Insurance', 'Monthly'], ['Loan payment', 'Loans', 'Monthly'], ['Savings', 'Other', 'Monthly'],
 ];
+// Quick start: everyday things in a Jamaican home. [group, category, location, items]
+// Each item is a name, optionally with "|"-separated words that receipts often print instead.
+const QUICK = [
+  ['🍚 Kitchen staples', 'Food', 'Pantry', ['Rice', 'Flour', 'Cornmeal', 'Sugar', 'Salt', 'Cooking oil|OIL', 'Oats|PORRIDGE',
+    'Macaroni', 'Spaghetti|PASTA', 'Red peas|KIDNEY BEANS', 'Coconut milk|COCO MILK', 'Bread|LOAF', 'Water crackers|CRACKER|CRACKERS',
+    'Peanut butter', 'Jam|JELLY', 'Baking powder']],
+  ['🌶️ Seasonings & sauces', 'Food', 'Kitchen', ['Black pepper', 'All-purpose seasoning|ALL PURPOSE|SEASONING', 'Curry powder|CURRY',
+    'Jerk seasoning|JERK', 'Browning', 'Ketchup', 'Hot pepper sauce|PEPPER SAUCE|HOT SAUCE', 'Soy sauce', 'Garlic', 'Onions|ONION']],
+  ['🥫 Tins & meat', 'Food', 'Pantry', ['Corned beef', 'Mackerel', 'Sardines', 'Tuna', 'Vienna sausages|SAUSAGE|SAUSAGES',
+    'Saltfish|SALT FISH|CODFISH', 'Chicken|CHKN', 'Minced beef|GROUND BEEF']],
+  ['🥛 Fridge & breakfast', 'Food', 'Fridge', ['Eggs|EGG', 'Milk', 'Butter|MARGARINE|MARG', 'Cheese', 'Tea|TEA BAGS', 'Coffee',
+    'Chocolate drink powder|CHOC|COCOA|FOOD DRINK', 'Condensed milk|COND MILK', 'Evaporated milk|EVAP', 'Powdered milk|MILK POWDER', 'Cereal']],
+  ['🧃 Drinks', 'Drinks', 'Kitchen', ['Bottled water|WATER', 'Juice', 'Soda|SOFT DRINK|COLA', 'Malt drink|MALT']],
+  ['🧻 Bathroom', 'Toiletries', 'Bathroom', ['Toilet paper|TOILET TISSUE|BATH TISSUE|TISSUE', 'Bath soap|BAR SOAP|SOAP',
+    'Toothpaste', 'Toothbrushes|TOOTHBRUSH', 'Deodorant|DEO', 'Shampoo', 'Conditioner', 'Lotion', 'Sanitary pads|PADS|SANITARY',
+    'Razors|RAZOR', 'Cotton buds|SWABS', 'Mouthwash', 'Hand soap']],
+  ['🧽 Cleaning', 'Cleaning', 'Kitchen', ['Dish soap|DISH LIQUID|DISHWASH', 'Bleach', 'Disinfectant', 'Floor cleaner',
+    'Sponges|SPONGE|SCOURER', 'Garbage bags|TRASH BAGS|BIN BAGS', 'Paper towels|PAPER TOWEL|KITCHEN TOWEL', 'Air freshener',
+    'Insect spray|INSECTICIDE|BUG SPRAY|MOSQUITO', 'Glass cleaner']],
+  ['👕 Laundry', 'Cleaning', 'Laundry', ['Laundry detergent|DETERGENT|WASHING POWDER', 'Fabric softener|SOFTENER', 'Stain remover']],
+  ['🔦 Household', 'Household', 'Kitchen', ['Light bulbs|BULB|BULBS', 'Batteries|BATTERY|BATT', 'Matches', 'Lighter',
+    'Aluminium foil|FOIL', 'Plastic wrap|CLING WRAP', 'Food storage bags|STORAGE BAGS|ZIP BAGS', 'Candles|CANDLE', 'Napkins|NAPKIN|SERVIETTES']],
+  ['💊 Medicine', 'Medicine', 'Bathroom', ['Pain tablets|PAIN|PARACETAMOL|ACETAMINOPHEN|IBUPROFEN', 'Cold & flu medicine|COLD|FLU',
+    'Plasters|BANDAGE|BANDAGES|PLASTER', 'Rubbing alcohol|ALCOHOL', 'Vitamins|VITAMIN', 'Antacid']],
+  ['👶 Baby', 'Baby', 'Bathroom', ['Diapers|DIAPER|NAPPIES', 'Baby wipes|WIPES', 'Baby formula|FORMULA']],
+  ['🐾 Pets', 'Pets', 'Kitchen', ['Dog food', 'Cat food']],
+];
+// Every quick-start item, flat: { name, category, location, words: [receipt words] }
+const CATALOG = QUICK.flatMap(([group, category, location, list]) => list.map(s => {
+  const [name, ...words] = s.split('|');
+  return { name, category, location, group, words };
+}));
 const ICON = {
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -378,7 +511,9 @@ const blank = v => v === '' || v === null || v === undefined;
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
 const pad = n => String(n).padStart(2, '0');
 const byName = (a, b) => String(a.name).localeCompare(String(b.name));
-const isLow = it => !blank(it.min) && num(it.qty) <= num(it.min);
+// Items are either marked Have / Low / Out (it.status) or counted (qty, restock at min).
+const isLow = it => it.status ? it.status !== 'Have' : !blank(it.min) && num(it.qty) <= num(it.min);
+const isOut = it => it.status ? it.status === 'Out' : !num(it.qty);
 const fmtQty = q => { const n = num(q); return Number.isInteger(n) ? String(n) : String(+n.toFixed(2)); };
 const pTotal = p => blank(p.total) ? num(p.qty || 1) * num(p.price) : num(p.total);
 const isoDay = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -429,6 +564,167 @@ function billsNeedingAttention() {
   return S.bills.map(b => billMonth(b, mk)).filter(r => !r.flexible && r.due && r.due.date && !r.paid && r.due.date.getTime() <= soon);
 }
 
+/* ---------- receipts: turning the text Google reads off the photo into items ---------- */
+const MONEY_RE = /(-?(?:\d{1,3}(?:,\d{3})+|\d+))[.,](\d{2})(?![\d%])/g;
+const moneyVal = m => +(m[1].replace(/,/g, '') + '.' + m[2]);
+// Lines that are about paying, not things you bought.
+const SKIP_RE = /\b(SUB\s*-?\s*TOTAL|TOTAL|BALANCE|CHANGE|CASH|TENDER(?:ED)?|PAYMENT|VISA|MASTER\s*CARD|DEBIT|CREDIT|KEYCARD|AMOUNT|AMT|DUE|PAID|ROUNDING|POINTS?|ITEMS?\s*(?:SOLD|COUNT|PURCHASED)|NO\.?\s*OF\s*ITEMS|TRN|TEL|PHONE|FAX|RECEIPT|INVOICE|CASHIER|REGISTER|THANK|AUTH|APPROV\w*|TERMINAL|YOU\s+SAVED)\b/i;
+const TAX_RE = /\b(G\.?C\.?T\.?|TAX|VAT)\b/i;
+const DISC_RE = /\b(DISC(?:OUNT)?|SAVINGS?|COUPON|PROMO)\b/i;
+const QTY_RE = /(\d+(?:\.\d+)?)\s*(?:@|X|×|\*)\s*\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)[.,]\d{2})/i;
+const SIZE_RE = /\b\d+(?:\.\d+)?\s*(?:G|GM|GR|KG|MG|ML|L|LT|LTR|LB|LBS|OZ|CT|PK|PC|PCS|S|X|IN|FT|M)\b/gi;
+
+/** The part of a receipt line that names the product, in capitals, without codes, sizes or numbers. */
+function receiptKey(s) {
+  return String(s || '').toUpperCase().replace(SIZE_RE, ' ').replace(/[^A-Z&' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function cleanReceiptName(s) {
+  return String(s || '').replace(/\b\d{4,}\b/g, ' ').replace(/[#*@$]+/g, ' ').replace(/\s+[A-Z]$/i, '').replace(/\s+/g, ' ').trim();
+}
+const titleCase = s => s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+
+/** Finds the date printed on a receipt (Jamaican receipts usually put the day first). */
+function receiptDate(lines) {
+  const today = startOfToday();
+  for (const l of lines) {
+    const m = /\b(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/.exec(l);
+    if (!m) continue;
+    let [a, b, c] = [+m[1], +m[2], +m[3]], y, mo, d;
+    if (m[1].length === 4) { y = a; mo = b; d = c; }
+    else { y = c < 100 ? 2000 + c : c; if (a > 12) { d = a; mo = b; } else if (b > 12) { mo = a; d = b; } else { d = a; mo = b; } }
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getMonth() !== mo - 1 || dt > today || today - dt > 120 * 864e5) continue;
+    return isoDay(dt);
+  }
+  return '';
+}
+
+/**
+ * Some photos come back with the names column first and the prices column after it.
+ * A run of name-only lines followed by a run of price-only lines is paired up, in order.
+ */
+function joinColumns(lines, letters) {
+  const kind = l => SKIP_RE.test(l) || TAX_RE.test(l) ? '' : [...l.matchAll(MONEY_RE)].length
+    ? (letters(l) < 2 ? 'P' : '') : (letters(l) >= 3 ? 'N' : '');
+  const k = lines.map(kind), out = [];
+  for (let i = 0; i < lines.length;) {
+    let n = i; while (k[n] === 'N') n++;
+    let p = n; while (k[p] === 'P') p++;
+    const names = n - i, prices = p - n;
+    if (names >= 2 && prices >= 2) {
+      const m = Math.min(names, prices);
+      out.push(...lines.slice(i, n - m));
+      for (let j = 0; j < m; j++) out.push(lines[n - m + j] + ' ' + lines[n + j]);
+      out.push(...lines.slice(n + m, p));
+      i = p;
+    } else { out.push(lines[i]); i++; }
+  }
+  return out;
+}
+
+/**
+ * Reads receipt text line by line: "NAME .... 520.00", quantity lines like "2 @ 189.00",
+ * discounts, tax and the total. Returns { store, date, total, tax, lines: [{ raw, qty, total }] }.
+ */
+function parseReceipt(text) {
+  const letters = s => (s.match(/[A-Za-z]/g) || []).length;
+  const lines = joinColumns(String(text || '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean), letters);
+  const out = { store: '', date: receiptDate(lines), total: null, tax: 0, lines: [] };
+  const head = lines.slice(0, 5).find(l => letters(l) >= 4 && !/\d{3}/.test(l) && !SKIP_RE.test(l) && l.length <= 40);
+  if (head) out.store = titleCase(head.replace(/[^\w&' -]+/g, ' ').replace(/\s+/g, ' ').trim());
+
+  let pendingQty = null, pendingName = null, last = null;
+  const add = (raw, qty, total) => {
+    raw = cleanReceiptName(raw);
+    if (letters(raw) < 2) return;
+    last = { raw, qty: qty || 1, total: +total.toFixed(2), qtySet: qty > 1 };
+    out.lines.push(last);
+  };
+  for (const line of lines) {
+    const prices = [...line.matchAll(MONEY_RE)];
+    const p = prices[prices.length - 1];
+    if (p && /^\s*(GRAND\s+)?TOTAL\b/i.test(line)) { out.total = Math.abs(moneyVal(p)); pendingName = null; continue; }
+    if (p && TAX_RE.test(line) && !/TOTAL/i.test(line)) { out.tax += Math.abs(moneyVal(p)); continue; }
+    if (SKIP_RE.test(line)) { pendingName = null; continue; }
+    // A discount, or an amount written like "50.00-", takes money off the line above it.
+    if (p && last && (DISC_RE.test(line) || /^-|-$/.test(line.slice(p.index).trim()) || moneyVal(p) < 0)) {
+      last.total = +Math.max(0, last.total - Math.abs(moneyVal(p))).toFixed(2); continue;
+    }
+    const q = QTY_RE.exec(line);
+    if (q) {
+      const qty = +q[1], each = +q[2].replace(/[.,](\d{2})$/, '#$1').replace(/[.,]/g, '').replace('#', '.');
+      const before = line.slice(0, q.index), after = line.slice(q.index + q[0].length);
+      const afterPrice = [...after.matchAll(MONEY_RE)].pop();
+      const total = afterPrice ? moneyVal(afterPrice) : qty * each;
+      const nameText = letters(before) >= 2 ? before : after.slice(0, afterPrice ? afterPrice.index : undefined);
+      if (letters(nameText) >= 2) { add(nameText, qty, total); pendingName = null; continue; }
+      // A quantity on its own line belongs to the item just above it, or else the next one.
+      if (last && !last.qtySet && Math.abs(last.total - qty * each) < 0.06) { last.qty = qty; last.qtySet = true; }
+      else if (pendingName) { add(pendingName, qty, total); pendingName = null; }
+      else pendingQty = { qty, each };
+      continue;
+    }
+    if (p && letters(line.slice(0, p.index)) >= 2) {
+      let name = line.slice(0, p.index), qty = 1;
+      const lead = /^(\d{1,2})\s+(?=[A-Za-z])/.exec(name);
+      if (lead) { qty = +lead[1]; name = name.slice(lead[0].length); }
+      if (pendingQty) { qty = pendingQty.qty; pendingQty = null; }
+      add(name, qty, moneyVal(p));
+      pendingName = null;
+      continue;
+    }
+    if (p) { // a price on its own belongs to the name line just above
+      if (pendingName) { add(pendingName, pendingQty ? pendingQty.qty : 1, moneyVal(p)); pendingName = null; pendingQty = null; }
+      continue;
+    }
+    if (letters(line) >= 3) pendingName = line;
+  }
+  out.lines.forEach(l => delete l.qtySet);
+  out.tax = +out.tax.toFixed(2);
+  return out;
+}
+
+/** How well a receipt word fits a word in an item's name: TOM~TOMATO, CHKN~CHICKEN, WHT~WHITE. */
+function wordFit(r, t) {
+  if (r === t) return 1;
+  if (r.length >= 3 && t.startsWith(r)) return 0.9;
+  if (t.length >= 3 && r.startsWith(t)) return 0.9;
+  if (r.length >= 3 && r[0] === t[0]) { let i = 0; for (const ch of t) if (ch === r[i]) i++; if (i === r.length) return 0.75; }
+  return 0;
+}
+/** 0..1: how many of the name's words show up on the receipt line. */
+function nameFit(key, name) {
+  const rw = key.split(' ').filter(w => w.length >= 2), nw = receiptKey(name).split(' ').filter(w => w.length >= 2);
+  if (!rw.length || !nw.length) return 0;
+  let sum = 0, strong = false;
+  nw.forEach(w => { const f = Math.max(...rw.map(r => wordFit(r, w))); sum += f; if (f >= 0.75 && w.length >= 3) strong = true; });
+  return strong ? sum / nw.length : 0;
+}
+/**
+ * Best quick-start entry for a receipt line, also trying the words receipts print instead.
+ * byName is true when the line names the entry itself (TOM KETCHUP → Ketchup), not just a related word (OLIVE OIL ~ OIL).
+ */
+function catalogFor(key) {
+  let best = null, bestFit = 0;
+  CATALOG.forEach(c => [c.name, ...c.words].forEach(n => { const f = nameFit(key, n); if (f > bestFit) { best = c; bestFit = f; } }));
+  return bestFit >= 0.75 ? { ...best, byName: nameFit(key, best.name) >= 0.75 } : null;
+}
+/** Which of your items a receipt line is: learned from earlier receipts first, then by name. */
+function matchReceiptLine(raw) {
+  const key = receiptKey(raw);
+  const known = (S.aliases || []).find(a => a.receipt === key);
+  const learned = known && S.items.find(i => i.id === known.itemId);
+  if (learned) return { key, item: learned, how: 'learned' };
+  let item = null, fit = 0;
+  S.items.forEach(i => {
+    const cat = CATALOG.find(c => c.name.toLowerCase() === String(i.name).trim().toLowerCase());
+    const f = Math.max(nameFit(key, i.name), ...(cat ? cat.words.map(w => nameFit(key, w)) : [0]));
+    if (f > fit) { item = i; fit = f; }
+  });
+  if (fit >= 0.75) return { key, item, how: 'name' };
+  return { key, item: null, guess: catalogFor(key) };
+}
+
 const findItemByName = name => S.items.find(i => String(i.name).trim().toLowerCase() === String(name).trim().toLowerCase());
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -443,25 +739,37 @@ function toast(msg, err) {
 }
 
 /* ---------- demo backend (used when not running inside Google Apps Script) ---------- */
+/** The sample receipt the demo "reads" (the same one as demo/sample-receipt.jpg). */
+function demoReceiptText() {
+  const d = new Date();
+  return ['SAMPLE SUPERMARKET', '12 Hope Road, Kingston 10', 'Tel: 876-555-0123',
+    `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} 14:32 Reg 04`, 'Cashier: Marcia',
+    'TOM KETCHUP 680G 520.00 G', 'WHT RICE 4LB 895.00', 'CORNED BEEF 340G 840.00 G', '2 @ 420.00',
+    'COFFEE GRND 400G 1,150.00 G', 'OLIVE OIL 500ML 980.00 G', 'MILK UHT 1L 365.00', 'TOILET TISSUE 4PK 620.00 G',
+    'DISCOUNT 50.00-', 'LAUNDRY DETERGENT 2KG 1,450.00 G', 'BOTTLED WATER 500ML 480.00', '6 @ 80.00',
+    'SUBTOTAL 7,250.00', 'GCT 15% 826.50', 'TOTAL 8,076.50', 'CASH 8,100.00', 'CHANGE 23.50', 'ITEMS SOLD 13'].join('\n');
+}
+
 const Demo = (() => {
-  const KEY = 'home-inventory-demo-v1';
+  const KEY = 'home-inventory-demo-v2';
   const uid = () => 'x' + Math.random().toString(36).slice(2, 12);
   const day = off => { const d = new Date(); d.setDate(d.getDate() + off); return isoDay(d); };
   function seed() {
+    // A status (Have / Low / Out) means the item isn't counted.
     const items = [
-      ['Milk', 'Food', 'Fridge', 1, 1, 'cartons', 3.49, 'Grocery'],
-      ['Eggs', 'Food', 'Fridge', 8, 6, '', 4.29, 'Grocery'],
-      ['Rice', 'Food', 'Pantry', 2, 1, 'bags', 6.99, ''],
-      ['Olive oil', 'Food', 'Pantry', 1, 1, 'bottles', 9.5, ''],
-      ['Coffee', 'Drinks', 'Pantry', 0, 1, 'bags', 11.99, ''],
-      ['Dish soap', 'Cleaning', 'Kitchen', 2, 1, '', 3.2, ''],
-      ['Laundry detergent', 'Cleaning', 'Laundry', 1, 1, '', 14.99, ''],
-      ['Paper towels', 'Household', 'Pantry', 4, 2, 'rolls', 1.5, ''],
-      ['Toilet paper', 'Toiletries', 'Bathroom', 12, 6, 'rolls', 0.75, ''],
-      ['Toothpaste', 'Toiletries', 'Bathroom', 2, 1, '', 3.99, ''],
-      ['AA batteries', 'Household', 'Garage', 6, 4, '', 0.9, ''],
-    ].map(([name, category, location, qty, min, unit, price, store]) =>
-      ({ id: uid(), name, category, location, qty, min, unit, price: Math.round(price * 155), store, notes: '', photoUrl: '', updated: '' }));
+      ['Milk', 'Food', 'Fridge', 'Low', 0, '', '', 3.49, 'Grocery'],
+      ['Eggs', 'Food', 'Fridge', '', 8, 6, '', 4.29, 'Grocery'],
+      ['Rice', 'Food', 'Pantry', 'Have', 0, '', '', 6.99, ''],
+      ['Olive oil', 'Food', 'Pantry', 'Low', 0, '', '', 9.5, ''],
+      ['Coffee', 'Drinks', 'Pantry', 'Out', 0, '', '', 11.99, ''],
+      ['Dish soap', 'Cleaning', 'Kitchen', 'Have', 0, '', '', 3.2, ''],
+      ['Laundry detergent', 'Cleaning', 'Laundry', 'Low', 0, '', '', 14.99, ''],
+      ['Paper towels', 'Household', 'Pantry', 'Have', 0, '', '', 1.5, ''],
+      ['Toilet paper', 'Toiletries', 'Bathroom', '', 12, 6, 'rolls', 0.75, ''],
+      ['Toothpaste', 'Toiletries', 'Bathroom', 'Have', 0, '', '', 3.99, ''],
+      ['AA batteries', 'Household', 'Garage', '', 6, 4, '', 0.9, ''],
+    ].map(([name, category, location, status, qty, min, unit, price, store]) =>
+      ({ id: uid(), name, category, location, status, qty, min, unit, price: Math.round(price * 155), store, notes: '', photoUrl: '', updated: '' }));
     const purchases = [];
     for (let i = 0; i < 30; i++) {
       const it = items[(i * 7) % items.length], q = 1 + (i % 3);
@@ -490,22 +798,57 @@ const Demo = (() => {
       settings: { budget: 150000, currency: 'JMD' } };
   }
   let db = store.get(KEY) || seed();
-  db.bills = db.bills || [];
+  db.bills = db.bills || []; db.aliases = db.aliases || [];
   const save = () => { store.set(KEY, db); return { ...db, sheetUrl: '' }; };
   const unlist = (pred) => { db.shopping = db.shopping.filter(s => !pred(s)); };
+  const restock = (it, qty, keep, price, where) => {
+    if (keep) { if (it.status) it.status = 'Have'; else it.qty = num(it.qty) + qty; }
+    if (price !== '') it.price = price;
+    if (where) it.store = where;
+  };
   return {
     getData: () => save(),
     saveItem(item, photo) {
       if (!String(item.name || '').trim()) throw new Error('Please give the item a name.');
       let it = db.items.find(i => i.id === item.id);
       if (!it) { it = { id: uid(), photoUrl: '' }; db.items.push(it); }
-      Object.assign(it, { name: item.name.trim(), category: item.category, location: item.location, qty: num(item.qty),
-        min: blank(item.min) ? '' : num(item.min), unit: item.unit, price: blank(item.price) ? '' : num(item.price),
+      const status = item.status || '';
+      Object.assign(it, { name: item.name.trim(), category: item.category, location: item.location, status, qty: status ? '' : num(item.qty),
+        min: status || blank(item.min) ? '' : num(item.min), unit: item.unit, price: blank(item.price) ? '' : num(item.price),
         store: item.store, notes: item.notes, updated: new Date().toISOString() });
       if (photo) it.photoUrl = photo; else if (item.removePhoto) it.photoUrl = '';
       return save();
     },
     setQty(id, qty) { const it = db.items.find(i => i.id === id); if (it) it.qty = num(qty); save(); return { id, qty }; },
+    setStatus(id, status) { const it = db.items.find(i => i.id === id); if (it) it.status = status; save(); return { id, status }; },
+    addItems(list) {
+      list.forEach(x => {
+        if (db.items.some(i => i.name.toLowerCase() === x.name.toLowerCase())) return;
+        db.items.push({ id: uid(), name: x.name, category: x.category, location: x.location, status: 'Have', qty: '', min: '',
+          unit: '', price: '', store: '', notes: '', photoUrl: '', updated: '' });
+      });
+      return save();
+    },
+    readReceipt() { return { text: demoReceiptText() }; },
+    saveReceipt(r) {
+      r.lines.forEach(l => {
+        const qty = num(l.qty) || 1, total = blank(l.total) ? '' : num(l.total), each = total === '' ? '' : +(total / qty).toFixed(2);
+        let it = db.items.find(i => i.id === l.itemId) || db.items.find(i => i.name.toLowerCase() === l.name.trim().toLowerCase());
+        if (it) restock(it, qty, l.keep !== false, each, r.store);
+        else if (l.keep !== false) {
+          it = { id: uid(), name: l.name.trim(), category: l.category || '', location: l.location || '', status: 'Have', qty: '', min: '',
+            unit: '', price: each, store: r.store || '', notes: '', photoUrl: '', updated: '' };
+          db.items.push(it);
+        }
+        db.purchases.push({ id: uid(), date: r.date || day(0), name: l.name.trim(), category: l.category || (it && it.category) || '', qty,
+          price: each, total: total === '' ? '' : total, store: r.store || '', itemId: it ? it.id : '', billId: '' });
+        if (it) {
+          unlist(s => s.itemId === it.id || s.name.toLowerCase() === it.name.toLowerCase());
+          if (l.key && !db.aliases.some(a => a.receipt === l.key)) db.aliases.push({ receipt: l.key, itemId: it.id });
+        }
+      });
+      return save();
+    },
     deleteItem(id) { db.items = db.items.filter(i => i.id !== id); unlist(s => s.itemId === id); return save(); },
     addToShopping(e) {
       const ex = db.shopping.find(s => (e.itemId && s.itemId === e.itemId) || s.name.toLowerCase() === e.name.toLowerCase());
@@ -519,11 +862,7 @@ const Demo = (() => {
       const qty = num(p.qty) || 1, price = blank(p.price) ? '' : num(p.price);
       db.purchases.push({ id: uid(), date: p.date || day(0), name: p.name, category: p.category || (it && it.category) || '', qty, price,
         total: price === '' ? '' : +(qty * price).toFixed(2), store: p.store || '', itemId: it ? it.id : '', billId: p.billId || '' });
-      if (it) {
-        if (p.addToStock !== false) it.qty = num(it.qty) + qty;
-        if (price !== '') it.price = price;
-        if (p.store) it.store = p.store;
-      }
+      if (it) restock(it, qty, p.addToStock !== false, price, p.store);
       unlist(s => s.id === p.shoppingId || (it && s.itemId === it.id));
       return save();
     },
@@ -620,7 +959,7 @@ async function run(fn, ...args) {
 }
 
 const S = {
-  items: [], shopping: [], purchases: [], bills: [], settings: { budget: 0, currency: 'JMD' }, sheetUrl: '',
+  items: [], shopping: [], purchases: [], bills: [], aliases: [], settings: { budget: 0, currency: 'JMD' }, sheetUrl: '',
   tab: store.get('hi-tab') || 'stock', q: '', cat: 'All', month: monthKey(new Date()), loadedAt: 0,
 };
 const pendingQty = {}, qtyTimers = {};
@@ -628,6 +967,7 @@ const pendingQty = {}, qtyTimers = {};
 function apply(data, fromCache) {
   if (!data || !data.items) return;
   S.items = data.items; S.shopping = data.shopping || []; S.purchases = data.purchases || []; S.bills = data.bills || [];
+  S.aliases = data.aliases || [];
   S.settings = Object.assign({ budget: 0, currency: 'JMD' }, data.settings);
   S.sheetUrl = data.sheetUrl || '';
   S.items.forEach(it => { if (it.id in pendingQty) it.qty = pendingQty[it.id]; });
@@ -669,17 +1009,23 @@ function itemRow(it) {
   const sub = [];
   if (!blank(it.price)) sub.push(esc(money(it.price)));
   if (it.location) sub.push(esc(it.location));
-  if (low) sub.push(`<span class="lowtag">${num(it.qty) ? 'Running low' : 'Out'}</span>`);
-  return `<div class="row tap ${low ? 'low' : ''}" data-act="edit" data-id="${id}">
-    ${thumb(it)}
-    <div class="grow"><div class="name">${esc(it.name)}</div><div class="sub">${sub.join(' · ') || esc(it.category) || '&nbsp;'}</div></div>
-    <div class="stepper" data-act="none">
+  if (low && !it.status) sub.push(`<span class="lowtag">${isOut(it) ? 'Out' : 'Running low'}</span>`);
+  const control = it.status
+    ? `<div class="lvl" data-act="none">${['Have', 'Low', 'Out'].map(v =>
+        `<button type="button" class="${v} ${it.status === v ? 'on' : ''}" data-act="lvl" data-id="${id}" data-v="${v}" aria-pressed="${it.status === v}">${v}</button>`).join('')}</div>`
+    : `<div class="stepper" data-act="none">
       <button type="button" data-act="dec" data-id="${id}" aria-label="One less">−</button>
       <div class="q">${fmtQty(it.qty)}${it.unit ? `<small>${esc(it.unit)}</small>` : ''}</div>
       <button type="button" data-act="inc" data-id="${id}" aria-label="One more">+</button>
-    </div>
+    </div>`;
+  return `<div class="row tap ${low ? 'low' : ''}" data-act="edit" data-id="${id}">
+    ${thumb(it)}
+    <div class="grow"><div class="name">${esc(it.name)}</div><div class="sub">${sub.join(' · ') || esc(it.category) || '&nbsp;'}</div></div>
+    ${control}
   </div>`;
 }
+const TOOLS = `<div class="tools"><button class="btn sm" data-act="quick">📋 Add many from a list</button>
+  <button class="btn sm" data-act="receipt">🧾 Snap a receipt</button></div>`;
 
 function renderStock() {
   const cats = [...new Set(S.items.map(i => String(i.category || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -690,7 +1036,10 @@ function renderStock() {
 
   const box = $('#stock-list');
   if (!S.items.length) {
-    box.innerHTML = `<div class="empty"><b>Nothing here yet</b>Add the things you keep at home — snap a photo so you know exactly what to buy.<br><button class="btn primary" data-act="new">${ICON.plus}Add your first item</button></div>`;
+    box.innerHTML = `<div class="empty"><b>Nothing here yet</b>Tick what you keep at home from a ready-made list. It takes about two minutes.<br>
+      <button class="btn primary" data-act="quick">📋 Quick start</button><br>
+      <button class="btn" data-act="receipt" style="margin-top:10px">🧾 Or snap your last receipt</button><br>
+      <button class="linkish" data-act="new" style="margin-top:14px">Add one item by hand</button></div>`;
     return;
   }
   const q = S.q.trim().toLowerCase();
@@ -704,7 +1053,7 @@ function renderStock() {
     const groups = {};
     list.forEach(it => { const g = String(it.category || '').trim() || 'Other'; (groups[g] = groups[g] || []).push(it); });
     const names = Object.keys(groups).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b));
-    box.innerHTML = names.map(g => `<div class="group-h">${esc(g)}<span>${groups[g].length}</span></div><div class="list">${groups[g].map(itemRow).join('')}</div>`).join('');
+    box.innerHTML = names.map(g => `<div class="group-h">${esc(g)}<span>${groups[g].length}</span></div><div class="list">${groups[g].map(itemRow).join('')}</div>`).join('') + TOOLS;
   } else {
     box.innerHTML = `<div class="list" style="margin-top:14px">${list.map(itemRow).join('')}</div>`;
   }
@@ -738,7 +1087,7 @@ function renderShop() {
         <button class="check" data-act="buy-item" data-id="${esc(it.id)}" aria-label="Bought ${esc(it.name)}">${ICON.check}</button>
         ${thumb(it, 'sm')}
         <div class="grow"><div class="name">${esc(it.name)}</div>
-          <div class="sub">Have ${fmtQty(it.qty)}${it.location ? ' · ' + esc(it.location) : ''}${it.price ? ' · ~' + esc(money(it.price)) : ''}</div></div>
+          <div class="sub">${it.status ? (it.status === 'Out' ? 'Out' : 'Running low') : 'Have ' + fmtQty(it.qty)}${it.location ? ' · ' + esc(it.location) : ''}${it.price ? ' · ~' + esc(money(it.price)) : ''}</div></div>
       </div>`).join('')}</div>`;
   }
   if (!html) html = `<div class="empty"><b>Nothing to buy</b>Things land here on their own when you run low.<br>You can also add one-off items above.</div>`;
@@ -907,6 +1256,16 @@ function saveQty(id) {
 }
 function flushQty() { Object.keys(qtyTimers).forEach(id => { clearTimeout(qtyTimers[id]); saveQty(id); }); }
 
+/* ---------- Have / Low / Out ---------- */
+function setLevel(id, status) {
+  const it = S.items.find(i => i.id === id); if (!it || it.status === status) return;
+  it.status = status;
+  render();
+  if (status === 'Have') toast(`${it.name}: you have it`);
+  else toast(`${it.name} is ${status === 'Out' ? 'out' : 'running low'} — it's on your shopping list`);
+  run('setStatus', id, status).catch(() => refresh().catch(() => {}));
+}
+
 /* ---------- two-tap confirm for destructive buttons ---------- */
 function armed(btn) {
   if (btn.dataset.armed) return true;
@@ -924,13 +1283,22 @@ function openItem(id) {
   edit = { id: it ? it.id : '', photoData: null, removePhoto: false, photoUrl: it ? it.photoUrl : '' };
   const f = $('#f-item').elements;
   const presetCat = S.cat !== 'All' && S.cat !== 'Low' ? S.cat : '';
-  const v = it || { name: '', category: presetCat, location: '', qty: 1, min: 1, unit: '', price: '', store: '', notes: '' };
+  const v = it || { name: '', category: presetCat, location: '', status: 'Have', qty: 1, min: 1, unit: '', price: '', store: '', notes: '' };
   ['name', 'category', 'location', 'qty', 'min', 'unit', 'price', 'store', 'notes'].forEach(k => { f[k].value = blank(v[k]) ? '' : v[k]; });
+  if (v.status) { f.qty.value = 1; f.min.value = 1; }
+  f.track.value = v.status ? 'status' : 'count';
+  f.status.value = v.status || (isLow(v) ? (isOut(v) ? 'Out' : 'Low') : 'Have');
+  showTrack();
   $('#item-title').textContent = it ? 'Edit item' : 'New item';
   $('#item-del').hidden = $('#item-tolist').hidden = !it;
   showPhoto(edit.photoUrl);
   $('#dlg-item').showModal();
 }
+function showTrack() {
+  const counting = $('#f-item').elements.track.value === 'count';
+  $('#track-count').hidden = !counting; $('#track-status').hidden = counting;
+}
+document.querySelectorAll('#f-item [name=track]').forEach(r => r.addEventListener('change', showTrack));
 function showPhoto(src) {
   const pick = $('#ph-pick');
   pick.querySelectorAll('img, .ph-change').forEach(n => n.remove());
@@ -971,6 +1339,7 @@ $('#f-item').addEventListener('submit', async e => {
   const f = e.target.elements, btn = $('#item-save');
   const item = { id: edit.id, removePhoto: edit.removePhoto };
   ['name', 'category', 'location', 'qty', 'min', 'unit', 'price', 'store', 'notes'].forEach(k => { item[k] = f[k].value.trim(); });
+  item.status = f.track.value === 'status' ? f.status.value || 'Have' : '';
   if (edit.id && edit.id in pendingQty) { clearTimeout(qtyTimers[edit.id]); delete qtyTimers[edit.id]; delete pendingQty[edit.id]; }
   btn.disabled = true; btn.textContent = edit.photoData ? 'Uploading photo…' : 'Saving…';
   try {
@@ -1025,6 +1394,189 @@ $('#btn-share').addEventListener('click', async () => {
   toast(ok ? 'List copied — paste it into a text or note' : 'Could not copy the list on this device', !ok);
 });
 
+/* ---------- quick start: tick what you keep at home ---------- */
+function openQuick() {
+  const have = new Set(S.items.map(i => String(i.name).trim().toLowerCase()));
+  $('#quick-list').innerHTML = QUICK.map(([group], g) => {
+    const list = CATALOG.filter(c => c.group === group);
+    return `<div class="qs-h"><span>${esc(group)}</span><button type="button" class="linkish" data-qall="${g}">Tick all</button></div>
+      <div class="chips wrap" data-qg="${g}">${list.map(c => {
+        const owned = have.has(c.name.toLowerCase());
+        return `<button type="button" class="chip pick ${owned ? 'on' : ''}" data-qi="${CATALOG.indexOf(c)}" ${owned ? 'disabled' : ''}>${owned ? '✓ ' : ''}${esc(c.name)}</button>`;
+      }).join('')}</div>`;
+  }).join('');
+  quickCount();
+  $('#dlg-quick').showModal();
+  $('#dlg-quick').scrollTop = 0;
+}
+function quickCount() {
+  const n = $('#quick-list').querySelectorAll('.pick.on:not(:disabled)').length;
+  $('#quick-n').textContent = n ? `${n} picked` : 'Tap the things you have';
+  $('#quick-save').disabled = !n;
+  $('#quick-save').textContent = n ? `Add ${n} item${n === 1 ? '' : 's'}` : 'Add items';
+}
+$('#quick-list').addEventListener('click', e => {
+  const chip = e.target.closest('[data-qi]'), all = e.target.closest('[data-qall]');
+  if (chip && !chip.disabled) chip.classList.toggle('on');
+  if (all) {
+    const chips = [...$(`[data-qg="${all.dataset.qall}"]`).querySelectorAll('.pick:not(:disabled)')];
+    const on = !chips.every(c => c.classList.contains('on'));
+    chips.forEach(c => c.classList.toggle('on', on));
+  }
+  quickCount();
+});
+$('#f-quick').addEventListener('submit', async e => {
+  e.preventDefault();
+  const picked = [...$('#quick-list').querySelectorAll('.pick.on:not(:disabled)')].map(c => CATALOG[+c.dataset.qi]);
+  if (!picked.length) return;
+  const btn = $('#quick-save');
+  btn.disabled = true; btn.textContent = 'Adding…';
+  try {
+    await mutate('addItems', picked.map(c => ({ name: c.name, category: c.category, location: c.location, status: 'Have' })));
+    $('#dlg-quick').close();
+    S.cat = 'All'; S.tab = 'stock'; render();
+    toast(`Added ${picked.length} item${picked.length === 1 ? '' : 's'}. Tap Low or Out when something runs down.`);
+  } catch (err) { /* toast already shown */ }
+  finally { quickCount(); }
+});
+
+/* ---------- snap a receipt ---------- */
+let rc = null; // { lines: [{ key, raw, name, itemId, qty, total, on, keep, category, location, how }], total, tax }
+
+/** Shrinks the photo and makes it black-and-white with a bit more contrast, which helps Google read it. */
+function prepReceipt(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file is not a photo the app can read.')); };
+    img.onload = () => {
+      const s = Math.min(1, 1600 / img.naturalWidth, 3200 / img.naturalHeight);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const ctx = c.getContext('2d');
+      ctx.filter = 'grayscale(1) contrast(1.3)';
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = url;
+  });
+}
+
+function startReceipt() {
+  if (LIVE) { $('#rc-file').click(); return; }
+  // The demo can't reach Google, so it reads a sample receipt.
+  toast('Demo: reading a sample receipt');
+  showReceipt('demo/sample-receipt.jpg', () => new Promise(r => setTimeout(r, 1800)).then(() => call('readReceipt')));
+}
+$('#rc-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  let data;
+  try { data = await prepReceipt(file); } catch (err) { toast(err.message, true); return; }
+  showReceipt(data, () => run('readReceipt', data));
+});
+
+async function showReceipt(photo, read) {
+  const f = $('#f-receipt').elements;
+  $('#rc-reading').hidden = false; $('#rc-body').hidden = true;
+  $('#rc-photo').open = false; $('#rc-photo img').src = photo;
+  $('#dlg-receipt').showModal();
+  let text;
+  try { text = (await read()).text; } catch (err) { $('#dlg-receipt').close(); return; }
+  if (!$('#dlg-receipt').open) return; // closed while reading
+  const r = parseReceipt(text);
+  if (!r.lines.length) {
+    $('#dlg-receipt').close();
+    toast("Couldn't find any items on that photo. Try again with the whole receipt flat, in good light.", true);
+    return;
+  }
+  rc = { total: r.total, lines: r.lines.map(l => receiptLine(l.raw, l.qty, l.total)) };
+  if (r.tax) rc.lines.push({ key: '', raw: 'Tax on the receipt', name: 'GCT (tax)', itemId: '', qty: 1, total: r.tax, on: true, keep: false, category: 'Tax', location: '', how: 'tax' });
+  f.store.value = r.store; f.date.value = r.date || isoDay(new Date());
+  renderReceipt();
+  $('#rc-reading').hidden = true; $('#rc-body').hidden = false;
+}
+
+/** One line on the check screen, already matched to your items where possible. */
+function receiptLine(raw, qty, total) {
+  const m = matchReceiptLine(raw);
+  const g = m.guess;
+  const printed = receiptKey(raw).toLowerCase().replace(/^./, c => c.toUpperCase());
+  const name = m.item ? m.item.name : g && g.byName ? g.name : printed || raw;
+  return { key: m.key, raw, name, itemId: m.item ? m.item.id : '', qty, total, on: true, keep: true,
+    category: m.item ? m.item.category : g ? g.category : '', location: m.item ? m.item.location : g ? g.location : '',
+    how: m.item ? m.how : 'new' };
+}
+
+function renderReceipt() {
+  $('#rc-lines').innerHTML = rc.lines.map((l, i) => {
+    const tag = l.how === 'tax' ? '' : l.itemId ? `<b class="matched">✓ your item</b>` : `<b class="new">new item</b>`;
+    return `<div class="rc-line ${l.on ? '' : 'off'}" data-i="${i}">
+      <input type="checkbox" data-f="on" ${l.on ? 'checked' : ''} aria-label="Include this line">
+      <input data-f="name" list="dl-items" value="${esc(l.name)}" aria-label="Item" placeholder="What is it?">
+      <button type="button" class="rc-home ${l.keep ? 'on' : ''}" data-f="keep" title="Keep at home" aria-pressed="${l.keep}">🏠</button>
+      <div class="rc-raw">${tag ? tag + ' · ' : ''}${esc(l.raw)}</div>
+      <input class="rc-qty" data-f="qty" type="number" min="0" step="any" inputmode="decimal" value="${esc(l.qty)}" aria-label="How many">
+      <input class="rc-total" data-f="total" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(l.total)}" aria-label="Total">
+    </div>`;
+  }).join('');
+  receiptSum();
+}
+function receiptSum() {
+  const on = rc.lines.filter(l => l.on && String(l.name).trim());
+  const sum = on.reduce((t, l) => t + num(l.total), 0);
+  let html = `${on.length} line${on.length === 1 ? '' : 's'} · <b>${esc(money(sum))}</b>`;
+  if (rc.total) {
+    const diff = Math.abs(rc.total - sum);
+    html += diff < 1 ? ` · matches the receipt total ✓` : ` · receipt total is <b>${esc(money(rc.total))}</b>, so check for a missed line`;
+  }
+  $('#rc-sum').innerHTML = html;
+  $('#rc-save').textContent = on.length ? `Save ${on.length} item${on.length === 1 ? '' : 's'}` : 'Save';
+  $('#rc-save').disabled = !on.length;
+}
+$('#rc-lines').addEventListener('input', e => {
+  const row = e.target.closest('[data-i]'), field = e.target.dataset.f; if (!row || !field) return;
+  const l = rc.lines[+row.dataset.i];
+  if (field === 'on') { l.on = e.target.checked; row.classList.toggle('off', !l.on); }
+  else if (field === 'name') {
+    l.name = e.target.value;
+    const it = findItemByName(l.name);
+    l.itemId = it ? it.id : '';
+    if (it) { l.category = it.category; l.location = it.location; }
+    const tag = row.querySelector('.rc-raw b');
+    if (tag) { tag.className = l.itemId ? 'matched' : 'new'; tag.textContent = l.itemId ? '✓ your item' : 'new item'; }
+  } else l[field] = e.target.value;
+  receiptSum();
+});
+$('#rc-lines').addEventListener('click', e => {
+  const b = e.target.closest('[data-f=keep]'); if (!b) return;
+  const l = rc.lines[+b.closest('[data-i]').dataset.i];
+  l.keep = !l.keep; b.classList.toggle('on', l.keep); b.setAttribute('aria-pressed', l.keep);
+});
+$('#rc-add').addEventListener('click', () => {
+  rc.lines.push({ key: '', raw: 'Added by you', name: '', itemId: '', qty: 1, total: '', on: true, keep: true, category: '', location: '', how: 'new' });
+  renderReceipt();
+  const rows = $('#rc-lines').querySelectorAll('[data-f=name]');
+  rows[rows.length - 1].focus();
+});
+$('#f-receipt').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const lines = rc.lines.filter(l => l.on && String(l.name).trim()).map(l => ({
+    key: l.key, name: String(l.name).trim(), itemId: l.itemId, qty: num(l.qty) || 1, total: l.total === '' ? '' : num(l.total),
+    keep: l.keep, category: l.category, location: l.location,
+  }));
+  if (!lines.length) return;
+  const btn = $('#rc-save'), sum = lines.reduce((t, l) => t + num(l.total), 0);
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await mutate('saveReceipt', { store: f.store.value.trim(), date: f.date.value, lines });
+    $('#dlg-receipt').close();
+    toast(`Saved ${lines.length} item${lines.length === 1 ? '' : 's'} · ${money(sum)}`);
+  } catch (err) { /* toast already shown */ }
+  finally { receiptSum(); }
+});
+
 /* ---------- bought it ---------- */
 let buyCtx = null;
 function openBuy({ shoppingId = '', itemId = '', name = '', qty = 1, category = '' } = {}) {
@@ -1047,7 +1599,9 @@ function syncBuy(changed) {
   else f.total.value = f.price.value === '' ? '' : (num(f.price.value) * qty).toFixed(2);
   const it = findItemByName(f.name.value);
   $('#buy-stock-row').hidden = !it;
-  if (it) $('#buy-stock-text').textContent = `Add to what I have at home (${fmtQty(it.qty)} → ${fmtQty(num(it.qty) + qty)})`;
+  if (it) $('#buy-stock-text').textContent = it.status
+    ? 'Mark it as "Have it" at home'
+    : `Add to what I have at home (${fmtQty(it.qty)} → ${fmtQty(num(it.qty) + qty)})`;
 }
 ['qty', 'price', 'total', 'name'].forEach(n => $('#f-buy').elements[n].addEventListener('input', () => {
   if (n === 'name') {
@@ -1069,7 +1623,7 @@ $('#f-buy').addEventListener('submit', async e => {
   $('#dlg-buy').close();
   // Show the result right away; the sheet catches up in the background.
   S.shopping = S.shopping.filter(s => s.id !== p.shoppingId && !(it && s.itemId === it.id));
-  if (it && p.addToStock) it.qty = num(it.qty) + p.qty;
+  if (it && p.addToStock) { if (it.status) it.status = 'Have'; else it.qty = num(it.qty) + p.qty; }
   S.purchases = S.purchases.concat([{ id: 'tmp', ...p, total: p.price === '' ? '' : p.qty * p.price }]);
   render();
   toast(p.price === '' ? `Logged ${p.name}` : `Logged ${p.name} · ${money(p.qty * p.price)}`);
@@ -1179,7 +1733,8 @@ $('#demo-reset').addEventListener('click', async () => { $('#dlg-settings').clos
 
 /* ---------- global wiring ---------- */
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+// Tapping outside closes a dialog, except the long ones where you'd lose your ticks.
+document.querySelectorAll('dialog:not([data-sticky])').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
   S.tab = b.dataset.tab; store.set('hi-tab', S.tab); render(); window.scrollTo(0, 0);
 }));
@@ -1194,6 +1749,9 @@ document.addEventListener('click', e => {
   else if (act === 'new') openItem('');
   else if (act === 'inc') bump(id, 1);
   else if (act === 'dec') bump(id, -1);
+  else if (act === 'lvl') setLevel(id, v);
+  else if (act === 'quick') openQuick();
+  else if (act === 'receipt') startReceipt();
   else if (act === 'cat') { S.cat = v; renderStock(); }
   else if (act === 'buy-shop') { const s = S.shopping.find(x => x.id === id); if (s) openBuy({ shoppingId: s.id, itemId: s.itemId, name: s.name, qty: s.qty, category: s.category }); }
   else if (act === 'buy-item') openBuy({ itemId: id });

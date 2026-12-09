@@ -18,7 +18,7 @@ const SCHEMA = {
     sheet: 'Inventory',
     cols: [
       ['photo', 'Photo'], ['name', 'Name'], ['category', 'Category'], ['location', 'Location'],
-      ['qty', 'Quantity'], ['min', 'Restock At'], ['unit', 'Unit'], ['price', 'Price'],
+      ['status', 'Status'], ['qty', 'Quantity'], ['min', 'Restock At'], ['unit', 'Unit'], ['price', 'Price'],
       ['store', 'Store'], ['notes', 'Notes'], ['updated', 'Updated'], ['photoId', 'Photo ID'],
       ['id', 'ID'],
     ],
@@ -49,10 +49,17 @@ const SCHEMA = {
     sheet: 'Settings',
     cols: [['key', 'Setting'], ['value', 'Value']],
   },
+  // How names printed on receipts map to your items, learned each time you save a receipt.
+  aliases: {
+    sheet: 'Receipt Names',
+    cols: [['receipt', 'On Receipt'], ['name', 'Item'], ['itemId', 'Item ID'], ['id', 'ID']],
+  },
 };
 
 const DEFAULT_SETTINGS = { budget: 0, currency: 'JMD', household: '' };
-const SETUP_VERSION = '4';
+const SETUP_VERSION = '5';
+// Items can be counted (Quantity / Restock At) or just marked Have / Low / Out (Status).
+const STATUSES = ['Have', 'Low', 'Out'];
 const BILL_REPEATS = ['Monthly', 'Every 2 months', 'Every 3 months', 'Every 4 months', 'Every 6 months', 'Yearly', 'As needed'];
 const PHOTO_FOLDER = 'Home Inventory Photos';
 
@@ -64,8 +71,8 @@ const cache_ = { sheets: {}, cols: {}, width: {}, tz: null };
 
 // Everything the app page may call. Each call needs a valid sign-in token (see checkUser_).
 const API = {
-  getData, saveItem, setQty, deleteItem, addToShopping, removeFromShopping,
-  buy, deletePurchase, saveSettings, saveBill, deleteBill,
+  getData, saveItem, setQty, setStatus, addItems, deleteItem, addToShopping, removeFromShopping,
+  buy, readReceipt, saveReceipt, deletePurchase, saveSettings, saveBill, deleteBill,
 };
 
 /**
@@ -160,6 +167,7 @@ const THEME = {
   bills: ['#7b4fa0', '#f4eef9'],
   purchases: ['#2f6fb0', '#eaf2fb'],
   settings: ['#6b7280', '#f2f3f5'],
+  aliases: ['#6b7280', '#f2f3f5'],
 };
 const FONT = 'Nunito';
 const GREY = '#9aa0a6';
@@ -176,6 +184,13 @@ function setup() {
     if (have.indexOf(key) === -1) write_('settings', { key: key, value: DEFAULT_SETTINGS[key] });
   });
 
+  // Older sheets get the Status column added at the far right; move it next to Quantity.
+  const items0 = sheet_('items'), c0 = cache_.cols.items;
+  if (c0.status > c0.qty) {
+    items0.moveColumns(items0.getRange(1, c0.status, items0.getMaxRows(), 1), c0.qty);
+    delete cache_.sheets.items;
+  }
+
   const money = moneyFormat_();
   Object.keys(SCHEMA).forEach(styleSheet_);
 
@@ -189,13 +204,21 @@ function setup() {
   inv.getRange(2, c.price, invRows, 1).setNumberFormat(money);
   inv.getRange(2, c.updated, invRows, 1).setNumberFormat('mmm d, h:mm am/pm').setFontColor(GREY);
   [c.photoId, c.id].forEach(col => inv.getRange(2, col, invRows, 1).setFontColor(GREY));
+  inv.getRange(2, c.status, invRows, 1).setHorizontalAlignment('center').setFontWeight('bold')
+    .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build());
   inv.getRange(1, c.min).setNote('When Quantity drops to this number or lower, the row turns red and the item goes on the shopping list.');
+  inv.getRange(1, c.status).setNote('Have / Low / Out for things you don\'t count. Leave it empty to count with Quantity instead. ' +
+    'Low or Out puts the item on the shopping list.');
   inv.getRange(1, c.photo).setNote('Photos you add in the app show up here.');
-  const qty = colA1_(c.qty), min = colA1_(c.min);
+  const qty = colA1_(c.qty), min = colA1_(c.min), st = colA1_(c.status);
   inv.setConditionalFormatRules([
-    // Completely out: bold red number (listed first so it wins on the Quantity cell).
-    formulaRule_('=AND($' + qty + '2<>"", $' + qty + '2=0)', inv.getRange(2, c.qty, invRows, 1), '#fde2dc', '#b42318'),
-    formulaRule_('=AND($' + min + '2<>"", $' + qty + '2<=$' + min + '2)', inv.getRange(2, 1, invRows, cache_.width.items), '#fde2dc'),
+    // Completely out: bold red (listed first so it wins on the Quantity / Status cell).
+    formulaRule_('=AND($' + st + '2="", $' + qty + '2<>"", $' + qty + '2=0)', inv.getRange(2, c.qty, invRows, 1), '#fde2dc', '#b42318'),
+    formulaRule_('=$' + st + '2="Out"', inv.getRange(2, c.status, invRows, 1), '#fde2dc', '#b42318'),
+    formulaRule_('=$' + st + '2="Low"', inv.getRange(2, c.status, invRows, 1), '#fff4d6', '#9a6b00'),
+    formulaRule_('=$' + st + '2="Have"', inv.getRange(2, c.status, invRows, 1), '#dff3e6', '#2e6a4c'),
+    formulaRule_('=OR($' + st + '2="Low", $' + st + '2="Out", AND($' + st + '2="", $' + min + '2<>"", $' + qty + '2<=$' + min + '2))',
+      inv.getRange(2, 1, invRows, cache_.width.items), '#fde2dc'),
   ]);
 
   const pur = sheet_('purchases'), p = cache_.cols.purchases, purRows = bodyRows_(pur);
@@ -230,6 +253,13 @@ function setup() {
   set.getRange(1, cache_.cols.settings.key)
     .setNote('budget = your monthly budget (0 means none). currency = a 3-letter code such as JMD. ' +
       'household = Google emails (comma-separated) that may also use the app, besides the owner.');
+
+  const al = sheet_('aliases'), a = cache_.cols.aliases;
+  al.setColumnWidth(a.receipt, 220);
+  al.setColumnWidth(a.name, 170);
+  [a.itemId, a.id].forEach(col => al.getRange(2, col, bodyRows_(al), 1).setFontColor(GREY));
+  al.getRange(1, a.receipt).setNote('The app fills this in when you save a receipt, so next time it knows what each line is. ' +
+    'Delete a row if it ever matches the wrong item.');
 
   buildDashboard_(money);
   PropertiesService.getDocumentProperties().setProperty('setupVersion', SETUP_VERSION);
@@ -330,7 +360,7 @@ function buildDashboard_(money) {
       '=COUNTIF(G' + bl + ':G' + bh + ',"*Overdue*")&" overdue · "&COUNTIF(G' + bl + ':G' + bh + ',"*⏳*")&" coming up"', '#fde2dc', '#b42318', money],
     ['🎯 Budget left', '=IF(' + budget + '>0,' + budget + '-A5,"Not set")',
       '=IF(' + budget + '>0,"of "&TEXT(' + budget + ',"#,##0")&" this month","set it in the app ⚙️")', '#e3edfb', '#2f6fb0', money],
-    ['🛒 Running low', '=SUMPRODUCT((' + I.name2 + '<>"")*(' + I.min2 + '<>"")*(' + I.qty2 + '<=' + I.min2 + '))',
+    ['🛒 Running low', '=SUMPRODUCT((' + I.name2 + '<>"")*(' + lowTest_(I) + '>0))',
       'items to restock', '#fff4d6', '#9a6b00', '0'],
     ['🏠 At home', '=COUNTA(' + I.name2 + ')', 'things you keep track of', '#efe6f7', '#7b4fa0', '0'],
   ].forEach((c, i) => card(DASH.cards1, i, c));
@@ -374,8 +404,10 @@ function buildDashboard_(money) {
   // ── Running low
   section(DASH.bills, 9, 4, '  🛒  Running low', THEME.shopping[0]);
   heads(DASH.bills + 1, 9, ['Item', 'Have', 'Restock at', 'Price'], THEME.shopping[1]);
-  box(bl, 9).setFormula('=IFERROR(SORT(FILTER({' + [I.name2, I.qty2, I.min2, I.price2].join(',') + '},' +
-    I.name2 + '<>"",' + I.min2 + '<>"",' + I.qty2 + '<=' + I.min2 + '),2,TRUE),"Nothing running low 🎉")');
+  // "Have" shows Low / Out for items tracked that way, otherwise how many are left.
+  const have = 'IF(' + I.status2 + '<>"",' + I.status2 + ',' + I.qty2 + ')';
+  box(bl, 9).setFormula('=IFERROR(SORT(FILTER({' + [I.name2, have, I.min2, I.price2].join(',') + '},' +
+    I.name2 + '<>"",' + lowTest_(I) + '>0),2,TRUE),"Nothing running low 🎉")');
   box(bl, 9, DASH.billRows, 1).setWrap(true);
   box(bl, 10, DASH.billRows, 2).setHorizontalAlignment('center');
   box(bl, 12, DASH.billRows, 1).setNumberFormat(money);
@@ -532,6 +564,12 @@ function billRowFormulas_(B, P, inMonth, n) {
 }
 
 /** For each column of a tab: whole column (key), body without header (key2) and letter (keyL). */
+/** Array test (>0 means running low): Status says Low/Out, or a counted item is at or below "Restock At". */
+function lowTest_(I) {
+  return '((' + I.status2 + '="Low")+(' + I.status2 + '="Out")+(' + I.status2 + '="")*(' + I.min2 + '<>"")*(' +
+    I.qty2 + '<=' + I.min2 + '))';
+}
+
 function ref_(kind) {
   sheet_(kind);
   const out = { _: "'" + SCHEMA[kind].sheet + "'!" };
@@ -558,7 +596,7 @@ function getData() {
   return {
     items: readAll_('items').map(r => ({
       id: r.id, name: String(r.name), category: String(r.category), location: String(r.location),
-      qty: num_(r.qty), min: num_(r.min, ''), unit: String(r.unit), price: num_(r.price, ''),
+      status: status_(r.status), qty: num_(r.qty), min: num_(r.min, ''), unit: String(r.unit), price: num_(r.price, ''),
       store: String(r.store), notes: String(r.notes), updated: r.updated,
       photoId: String(r.photoId), photoUrl: r.photoId ? photoUrl_(r.photoId) : '',
     })),
@@ -568,6 +606,7 @@ function getData() {
       repeat: String(r.repeat || 'Monthly'), due: String(r.due).slice(0, 10), notes: String(r.notes),
     })),
     purchases: readAll_('purchases').map(strip_),
+    aliases: readAll_('aliases').map(r => ({ receipt: String(r.receipt), itemId: String(r.itemId) })),
     settings: { budget: num_(settings.budget), currency: String(settings.currency || 'JMD') },
     sheetUrl: SpreadsheetApp.getActive().getUrl(),
   };
@@ -578,10 +617,12 @@ function saveItem(item, photoDataUrl) {
     const name = String(item.name || '').trim();
     if (!name) throw new Error('Please give the item a name.');
     const old = item.id ? readAll_('items').find(r => r.id === item.id) : null;
+    const status = status_(item.status);
     const rec = {
       id: old ? old.id : '',
-      name: text_(name), category: text_(item.category), location: text_(item.location),
-      qty: num_(item.qty), min: num_(item.min, ''), unit: text_(item.unit),
+      name: text_(name), category: text_(item.category), location: text_(item.location), status: status,
+      // Items marked Have / Low / Out aren't counted.
+      qty: status ? '' : num_(item.qty), min: status ? '' : num_(item.min, ''), unit: text_(item.unit),
       price: num_(item.price, ''), store: text_(item.store), notes: text_(item.notes),
       updated: now_(),
     };
@@ -607,6 +648,48 @@ function setQty(id, qty) {
     sh.getRange(row, c.qty).setValue(num_(qty));
     sh.getRange(row, c.updated).setValue(now_());
     return { id: id, qty: num_(qty) };
+  });
+}
+
+function setStatus(id, status) {
+  return locked_(() => {
+    const row = findRow_('items', id);
+    if (!row) throw new Error('That item no longer exists — pull to refresh.');
+    const s = status_(status);
+    if (!s) throw new Error('Status must be Have, Low or Out.');
+    const sh = sheet_('items'), c = cache_.cols.items;
+    sh.getRange(row, c.status).setValue(s);
+    sh.getRange(row, c.updated).setValue(now_());
+    return { id: id, status: s };
+  });
+}
+
+/** Adds many items at once (the quick-start list). Names you already have are skipped. */
+function addItems(list) {
+  return locked_(() => {
+    const have = {};
+    readAll_('items').forEach(i => { have[String(i.name).trim().toLowerCase()] = true; });
+    const sh = sheet_('items'), cols = cache_.cols.items, width = cache_.width.items;
+    const rows = [];
+    (list || []).forEach(it => {
+      const name = String(it.name || '').trim(), key = name.toLowerCase();
+      if (!name || have[key]) return;
+      have[key] = true;
+      const status = status_(it.status);
+      const rec = {
+        id: newId_(), name: text_(name), category: text_(it.category), location: text_(it.location), status: status,
+        qty: status ? '' : num_(it.qty), min: status ? '' : num_(it.min, ''), unit: text_(it.unit), updated: now_(),
+      };
+      const vals = new Array(width).fill('');
+      Object.keys(rec).forEach(k => { if (cols[k]) vals[cols[k] - 1] = rec[k]; });
+      rows.push(vals);
+    });
+    if (rows.length) {
+      const start = sh.getLastRow() + 1, need = start + rows.length - 1;
+      if (need > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), need - sh.getMaxRows());
+      sh.getRange(start, 1, rows.length, width).setValues(rows);
+    }
+    return getData();
   });
 }
 
@@ -673,18 +756,117 @@ function buy(p) {
       billId: p.billId || '',
     });
 
-    if (item) {
-      const sh = sheet_('items'), c = cache_.cols.items;
-      if (p.addToStock !== false) sh.getRange(item._row, c.qty).setValue(num_(item.qty) + qty);
-      if (price !== '') sh.getRange(item._row, c.price).setValue(price);
-      if (String(p.store || '').trim()) sh.getRange(item._row, c.store).setValue(text_(p.store));
-      sh.getRange(item._row, c.updated).setValue(now_());
-    }
+    if (item) restock_(item, qty, p.addToStock !== false, price, p.store);
 
     readAll_('shopping')
       .filter(s => (p.shoppingId && s.id === p.shoppingId) || (item && s.itemId === item.id))
       .reverse()
       .forEach(s => deleteRow_('shopping', s._row));
+    return getData();
+  });
+}
+
+/** After buying: counted items go up by qty, Have / Low / Out items go back to Have. Also remembers price and store. */
+function restock_(item, qty, addToStock, price, store) {
+  const sh = sheet_('items'), c = cache_.cols.items;
+  if (addToStock) {
+    if (item.status) { item.status = 'Have'; sh.getRange(item._row, c.status).setValue('Have'); }
+    else { item.qty = num_(item.qty) + qty; sh.getRange(item._row, c.qty).setValue(item.qty); }
+  }
+  if (price !== '') sh.getRange(item._row, c.price).setValue(price);
+  if (String(store || '').trim()) sh.getRange(item._row, c.store).setValue(text_(store));
+  sh.getRange(item._row, c.updated).setValue(now_());
+}
+
+
+/* ───────────────────────── Receipts ───────────────────────── */
+
+/**
+ * Reads the text on a receipt photo with Google Drive's free text recognition (OCR):
+ * the photo becomes a temporary Google Doc, we take its text, then delete it.
+ * The app works out the items from the text and lets you check them before saving.
+ */
+function readReceipt(dataUrl) {
+  const m = /^data:(image\/[\w+.-]+);base64,(.+)$/.exec(String(dataUrl));
+  if (!m) throw new Error('That photo could not be read.');
+  const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], 'receipt.jpg');
+  let doc;
+  try {
+    doc = Drive.Files.create({ name: 'Receipt being read by Home Inventory', mimeType: 'application/vnd.google-apps.document' },
+      blob, { ocrLanguage: 'en', fields: 'id' });
+  } catch (e) {
+    throw new Error('Google could not read that photo. Try again with the receipt flat and well lit.');
+  }
+  try {
+    const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + doc.id + '/export?mimeType=text/plain',
+      { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) throw new Error('Google could not read that photo (' + res.getResponseCode() + '). Try again.');
+    return { text: res.getContentText().replace(/^﻿/, '') };
+  } finally {
+    try { Drive.Files.remove(doc.id); } catch (e) { trash_(doc.id); }
+  }
+}
+
+/**
+ * Saves a checked receipt: every line becomes a purchase; lines kept at home restock the item
+ * (or create it), come off the shopping list, and their receipt name is remembered for next time.
+ * r = { store, date, lines: [{ key, name, itemId, qty, total, keep, category, location }] }
+ */
+function saveReceipt(r) {
+  return locked_(() => {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : today_();
+    const storeName = String(r.store || '').trim();
+    const items = readAll_('items'), aliases = readAll_('aliases');
+    const byId = {}, byName = {};
+    items.forEach(i => { byId[i.id] = i; byName[String(i.name).trim().toLowerCase()] = i; });
+    const bought = {};
+    let saved = 0;
+
+    (r.lines || []).forEach(l => {
+      const name = String(l.name || '').trim();
+      if (!name) return;
+      const qty = num_(l.qty) || 1, total = num_(l.total, '');
+      const each = total === '' ? '' : Math.round(total / qty * 100) / 100;
+      const keep = l.keep !== false;
+      let item = byId[l.itemId] || byName[name.toLowerCase()];
+
+      if (item) restock_(item, qty, keep, each, storeName);
+      else if (keep) {
+        const rec = {
+          name: text_(name), category: text_(l.category), location: text_(l.location), status: 'Have',
+          price: each, store: text_(storeName), updated: now_(),
+        };
+        const row = write_('items', rec);
+        item = { id: rec.id, _row: row, name: name, status: 'Have', category: String(l.category || '') };
+        byId[item.id] = item; byName[name.toLowerCase()] = item;
+      }
+
+      write_('purchases', {
+        date: date, name: text_(name), category: text_(l.category || (item && item.category)), qty: qty, price: each,
+        total: (row, c) => '=IF(' + colA1_(c.price) + row + '="","",' + colA1_(c.qty) + row + '*' + colA1_(c.price) + row + ')',
+        store: text_(storeName), itemId: item ? item.id : '', billId: '',
+      });
+      saved++;
+      if (!item) return;
+      bought[item.id] = true;
+
+      // Remember what this receipt line means.
+      const key = String(l.key || '').trim();
+      if (!key) return;
+      const known = aliases.find(a => String(a.receipt) === key);
+      if (!known) {
+        const rec = { receipt: text_(key), name: text_(name), itemId: item.id };
+        write_('aliases', rec);
+        aliases.push({ receipt: key, itemId: item.id, id: rec.id });
+      } else if (known.itemId !== item.id) {
+        write_('aliases', { id: known.id, name: text_(name), itemId: item.id });
+        known.itemId = item.id;
+      }
+    });
+    if (!saved) throw new Error('There was nothing to save.');
+
+    readAll_('shopping').filter(s => bought[s.itemId] || (byName[String(s.name).trim().toLowerCase()] &&
+      bought[byName[String(s.name).trim().toLowerCase()].id])).reverse().forEach(s => deleteRow_('shopping', s._row));
     return getData();
   });
 }
@@ -888,6 +1070,12 @@ function plain_(v) {
   if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, tz_(), "yyyy-MM-dd'T'HH:mm:ss");
   if (v === null || v === undefined || typeof v === 'object') return '';
   return v;
+}
+
+/** 'Have' / 'Low' / 'Out' (any case), or '' for counted items. */
+function status_(v) {
+  const s = String(v || '').trim().toLowerCase();
+  return STATUSES.find(x => x.toLowerCase() === s) || '';
 }
 
 function num_(v, ifBlank) {
